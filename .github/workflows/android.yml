@@ -1,0 +1,57 @@
+name: Android APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+    paths:
+      - "src/**"
+      - "src-tauri/**"
+      - "package.json"
+      - "package-lock.json"
+      - "vite.config.ts"
+      - "tsconfig.json"
+      - ".github/workflows/android.yml"
+permissions:
+  contents: read
+jobs:
+  build-android:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Install Android NDK
+        run: sdkmanager "ndk;27.2.12479018"
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+      - name: Install dependencies
+        run: npm install
+      - name: Install Tauri CLI
+        run: cargo install tauri-cli --version "^2" --locked
+      - name: Initialize Android project
+        run: cargo tauri android init
+      - name: Build ARM64 APK
+        run: cargo tauri android build --apk --target aarch64
+      - name: Locate APK
+        run: |
+          find src-tauri/gen/android -type f -name "*.apk" -print
+          test -n "$(find src-tauri/gen/android -type f -name "*.apk" -print -quit)"
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: steel-connect-android-arm64
+          path: src-tauri/gen/android/**/*.apk
+          if-no-files-found: error
+          retention-days: 14
