@@ -1,0 +1,17 @@
+import { useState } from "react";
+type Action = { combo:string; n:string; vx:string; vy:string; mz:string };
+export default function App(){
+ const [tab,setTab]=useState("Actions");
+ const [actions,setActions]=useState<Action[]>([{combo:"ULS-01",n:"0",vx:"0",vy:"0",mz:"0"}]);
+ const [brace,setBrace]=useState("IPE 200"); const [beam,setBeam]=useState("IPE 300"); const [column,setColumn]=useState("HEA 300");
+ const update=(i:number,k:keyof Action,v:string)=>setActions(a=>a.map((x,j)=>j===i?{...x,[k]:v}:x));
+ return <main className="app">
+  <header><div className="mark">SC</div><div><h1>Steel Connect</h1><p>STEEL CONNECTION WORKSPACE</p></div><span className="offline">OFFLINE</span></header>
+  <section className="hero"><div className="eyebrow">CONNECTION DESIGN</div><h2>Brace to beam & column</h2><p>Gusset plate · Preliminary workflow</p><div className="diagram"><svg viewBox="0 0 320 170" role="img" aria-label="Schematic of brace connected to beam and column"><path d="M242 12 V153 M36 83 H286 M75 153 L242 83" stroke="#91a6bb" strokeWidth="12" fill="none"/><path d="M75 153 L242 83 L242 12" stroke="#55c5a2" strokeWidth="3" fill="none"/><path d="M214 68 L242 83 L225 102" stroke="#e4b86b" strokeWidth="3" fill="none"/><circle cx="242" cy="83" r="5" fill="#e4b86b"/><text x="12" y="72">BEAM</text><text x="251" y="18">COLUMN</text><text x="12" y="157">BRACE</text></svg></div></section>
+  <nav>{["Actions","Geometry","Review"].map(x=><button className={tab===x?"active":""} onClick={()=>setTab(x)} key={x}>{x}</button>)}</nav>
+  {tab==="Actions"&&<section className="panel"><h3>Load combinations</h3><p className="muted">Keep each action vector tied to its own combination.</p>{actions.map((a,i)=><div className="combo" key={i}><label>Combination<input value={a.combo} onChange={e=>update(i,"combo",e.target.value)}/></label><div className="fields">{(["n","vx","vy","mz"] as const).map((k)=><label key={k}>{({n:"N (kN)",vx:"Vx (kN)",vy:"Vy (kN)",mz:"Mz (kN·m)"} as const)[k]}<input inputMode="decimal" value={a[k]} onChange={e=>update(i,k,e.target.value)}/></label>)}</div></div>)}<button className="secondary" onClick={()=>setActions(a=>[...a,{combo:"ULS-"+String(a.length+1).padStart(2,"0"),n:"0",vx:"0",vy:"0",mz:"0"}])}>+ Add combination</button></section>}
+  {tab==="Geometry"&&<section className="panel"><h3>Connected members</h3><p className="muted">Enter section labels for the preliminary model.</p>{[["Brace",brace,setBrace],["Beam",beam,setBeam],["Column",column,setColumn]].map(([label,val,set]:any)=><label className="wide" key={label}>{label}<input value={val} onChange={e=>set(e.target.value)}/></label>)}<p className="muted">Member labels are user inputs, not verified section catalogue data.</p></section>}
+  {tab==="Review"&&<section className="panel"><h3>Calculation status</h3><div className="notice">PRELIMINARY INTERFACE ONLY</div><p>No gusset resistance, bolt, weld, block tearing, buckling, or member checks are enabled yet.</p><p>Applicable Algerian regulations and Eurocode provisions must be sourced, edition-checked, and independently validated before calculations are activated.</p><p className="muted">Do not use this prototype for construction or compliance decisions.</p></section>}
+  <footer>Steel Connect · Prototype 0.1.0</footer>
+ </main>
+}
